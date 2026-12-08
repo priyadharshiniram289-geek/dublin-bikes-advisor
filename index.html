@@ -531,7 +531,9 @@ function compute(errs) {
     const t = sa.thresholds, TOL = 0.0005;   // thresholds are stored to 4 decimals
     let base = 'No level', level = 'No level', gap = null, reason;
     if (insufficient) {
-      reason = !live.ok ? 'Live data unavailable: no level (rule 3).' : `Only ${reporting.length} of ${expected} stations reporting: no level (rule 3).`;
+      reason = !live.ok ? 'Live data unavailable: no level (rule 3).'
+        : active.length === 0 ? `No station in this area is renting right now (${reporting.length} reporting, 0 renting), e.g. the scheme's overnight closure: no level (rule 3).`
+        : `Only ${reporting.length} of ${expected} stations reporting: no level (rule 3).`;
     } else {
       base = share >= t.p90 - TOL ? 'Priority' : share >= t.p75 - TOL ? 'Next run' : 'Monitor';
       level = event ? LEVELS[Math.min(2, LEVELS.indexOf(base) + 1)] : base;
@@ -603,6 +605,7 @@ function render(errs) {
   if (errs.length) b.push(`<div class="banner err"><div class="bicon">⚠️</div><div><b>Something could not be read.</b> ${errs.map(esc).join(' · ')}</div></div>`);
   if (R && R.rehearsal.active) b.push(`<div class="banner rehearsal"><div class="bicon">🧪</div><div><b>REHEARSAL: test values in use.</b> ${R.rehearsal.overrides.map(esc).join('; ')}. Clear the rehearsal columns in the Sheet after testing.</div></div>`);
   if (R && !R.in_calibrated_window) b.push(`<div class="banner info"><div class="bicon">🕑</div><div><b>Advisory only:</b> it is ${esc(fmtDub(R.computed_at_utc))} Dublin time. Levels are calibrated for weekdays 06:30–09:30 (rule 2), so treat them as a guide outside that window.</div></div>`);
+  if (R && liveOk && R.network.active === 0 && (L.stations || []).length && !(L.stations || []).some(s => s.renting)) b.push(`<div class="banner warn"><div class="bicon">🌙</div><div><b>Dublin Bikes is not renting right now</b> (no station is renting, e.g. the overnight closure). No level can be given until stations reopen (rule 3).</div></div>`);
   if (L.source === 'backup') b.push(`<div class="banner warn"><div class="bicon">🔁</div><div><b>Backup feed in use:</b> the main GBFS feed was unavailable or stale, so Smart Dublin's feed is used (rule 3).</div></div>`);
   $('banners').innerHTML = b.join('');
   renderSources();
