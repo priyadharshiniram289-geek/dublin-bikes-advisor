@@ -317,7 +317,6 @@
           <input id="askInput" maxlength="600" placeholder="Type a question, e.g. Why is Phibsborough on Next run?" autocomplete="off" aria-label="Your question">
           <button class="btn btn-primary" type="submit" id="askBtn">Ask</button>
         </form>
-        <p class="sub" style="margin:10px 0 0">AI can make mistakes; a person makes the final decision.</p>
       </div>
     </section>
   </div>
@@ -739,9 +738,12 @@ function buildContext() {
   R.areas.forEach(a => delete a.area_id);
   R.van_runs.allocation = R.van_runs.allocation.map(x => ({ round: x.round, area: nameOf[x.area_id] }));
   R.van_runs.short_of_runs = R.van_runs.short_of_runs.map(id => nameOf[id]);
+  // The page's banner already shows the time and the advisory-window notice, so the AI is not given the clock
+  delete R.computed_at_utc; delete R.now_dublin; delete R.in_calibrated_window; delete R.workday;
   return {
     computed_by: 'page code applying the Decision Policy; levels and allocation are final unless the Head of Operations changes them',
     naming: 'Refer to areas by their names only.',
+    trend_note: 'trend.prev12 and trend.last12 compare the same calendar months in both years and leave out low-coverage months (and their counterparts), so trend.last12 differs from rush_empty_rate_last12. Use rush_empty_rate_last12 for "how empty", and trend.change_pts for "getting worse".',
     results: R,
     sources: {
       live: { name: L.source_name, url: L.source_url, which: L.source, feed_time_utc: L.feed_time_utc, fetched_at_utc: L.fetched_at_utc },
